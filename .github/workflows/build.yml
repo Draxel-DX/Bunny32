@@ -1,4 +1,4 @@
-  name: Build APK
+name: Build APK
 
 on:
   workflow_dispatch:
@@ -12,7 +12,7 @@ jobs:
       - name: Deszipar projeto
         run: |
           unzip -o Bunny32.zip
-          ls -la
+          find . -maxdepth 3 -type f | head -50
 
       - name: Java 17
         uses: actions/setup-java@v4
@@ -23,12 +23,22 @@ jobs:
       - name: Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Compilar
-        working-directory: Bunny32
-        run: gradle assembleDebug
+      - name: Compilar e pegar APK
+        run: |
+          set -e
+          SETTINGS=$(find . -name "settings.gradle*" | head -1)
+          echo "Achei o projeto em: $SETTINGS"
+          PROJECT_DIR=$(dirname "$SETTINGS")
+          cd "$PROJECT_DIR"
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses > /dev/null 2>&1 || true
+          gradle assembleDebug --stacktrace
+          APK=$(find . -path "*outputs/apk/debug/*.apk" | head -1)
+          echo "APK gerado: $APK"
+          cp "$APK" "$GITHUB_WORKSPACE/Bunny32.apk"
 
       - name: Enviar APK
         uses: actions/upload-artifact@v4
         with:
           name: Bunny32-APK
-          path: Bunny32/app/build/outputs/apk/debug/*.apk
+          path: Bunny32.apk
+          if-no-files-found: error
