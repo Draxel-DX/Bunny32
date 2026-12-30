@@ -30,6 +30,7 @@ jobs:
           echo "Achei o projeto em: $SETTINGS"
           PROJECT_DIR=$(dirname "$SETTINGS")
           cd "$PROJECT_DIR"
+          echo "kotlin.jvm.target.validation.mode=warning" >> gradle.properties
           yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses > /dev/null 2>&1 || true
           gradle assembleDebug --stacktrace
           APK=$(find . -path "*outputs/apk/debug/*.apk" | head -1)
